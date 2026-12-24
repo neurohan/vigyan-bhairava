@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VBT Lab — Vigyan Bhairava Tantra Explorer</title>
+
+  <!-- Google Fonts: Cormorant Garamond (Display), Noto Serif Devanagari (Sanskrit), Inter (UI/Science) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sanskrit: ['"Noto Serif Devanagari"', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       ========================================================================== */
+    :root[data-theme="dark"] {
+      --bg-primary: #0d0f14;
+      --bg-secondary: #151922;
+      --bg-elevated: #1c222e;
+      --bg-subtle: rgba(255, 255, 255, 0.03);
+      --border-color: rgba(236, 232, 225, 0.1);
+      --border-hover: rgba(212, 163, 89, 0.45);
+      --text-primary: #ece8e1;
+      --text-secondary: #9aa3b2;
+      --text-muted: #6c7587;
+      --accent-gold: #d4a359;
+      --accent-gold-soft: rgba(212, 163, 89, 0.14);
+      --accent-teal: #4ecdc4;
+      --accent-teal-soft: rgba(78, 205, 196, 0.13);
+      --accent-violet: #a78bfa;
+      --accent-violet-soft: rgba(167, 139, 250, 0.13);
+      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    :root[data-theme="light"] {
+      --bg-primary: #f6f4ef;
+      --bg-secondary: #ffffff;
+      --bg-elevated: #efece4;
+      --bg-subtle: rgba(15, 23, 42, 0.03);
+      --border-color: rgba(30, 41, 59, 0.12);
+      --border-hover: rgba(180, 125, 42, 0.55);
+      --text-primary: #1a1e29;
+      --text-secondary: #4e5869;
+      --text-muted: #7a8496;
+      --accent-gold: #a87528;
+      --accent-gold-soft: rgba(168, 117, 40, 0.12);
+      --accent-teal: #0f8b83;
+      --accent-teal-soft: rgba(15, 139, 131, 0.12);
+      --accent-violet: #6d4ec7;
+      --accent-violet-soft: rgba(109, 78, 199, 0.12);
+      --shadow-card: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .surface-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.25s ease;
+    }
+
+    .surface-card-interactive:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .surface-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+    }
+
+    .text-gold { color: var(--accent-gold); }
+    .bg-gold-soft { background-color: var(--accent-gold-soft); }
+    .border-gold { border-color: var(--accent-gold); }
+
+    .text-teal { color: var(--accent-teal); }
+    .bg-teal-soft { background-color: var(--accent-teal-soft); }
+
+    .text-violet { color: var(--accent-violet); }
+    .bg-violet-soft { background-color: var(--accent-violet-soft); }
+
+    .text-sec { color: var(--text-secondary); }
+    .text-mut { color: var(--text-muted); }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* Animations for Micro-Labs */
+    @keyframes expansePulse {
+      0% { transform: scale(0.35); opacity: 0.7; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .expanse-ring {
+      animation: expansePulse 9s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+    }
+    .expanse-ring-2 { animation-delay: 3s; }
+    .expanse-ring-3 { animation-delay: 6s; }
+
+    /* Range slider styling */
+    input[type="range"] {
+      accent-color: var(--accent-gold);
+    }
+
+    /* Smooth fade-in */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ========================================================================
+       HEADER & TOP BAR
+       ======================================================================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md border-b" style="background-color: color-mix(in srgb, var(--bg-primary) 86%, transparent); border-color: var(--border-color);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" id="brandHomeBtn" title="Return to Explorer">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-gold-soft border" style="border-color: rgba(212,163,89,0.35);">
+          <!-- Minimal Lotus / Bindu SVG -->
+          <svg class="w-5 h-5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="9" stroke-opacity="0.45"/>
+            <circle cx="12" cy="12" r="4.5" stroke-opacity="0.8"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-xl sm:text-2xl font-semibold tracking-wide leading-tight">
+            VBT Lab <span class="text-gold font-normal hidden sm:inline">— Vigyan Bhairava Tantra</span>
+          </h1>
+          <p class="text-xs text-sec tracking-wide">Bridging Kashmir Shaivism &amp; Modern Cognitive Neuroscience</p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center flex-wrap gap-2">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-gold-soft text-gold border" style="border-color: rgba(212,163,89,0.28);">
+          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+          Pilot v1.1.0 • 10 of 112 Dhāraṇās
+        </span>
+
+        <button id="headerSavedBtn" class="px-3 py-2 rounded-xl text-xs font-medium surface-elevated hover:border-gold transition flex items-center gap-1.5" title="Toggle Bookmarked Dhāraṇās">
+          <svg class="w-3.5 h-3.5 text-gold" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span>My Saved</span>
+          <span id="savedCountBadge" class="px-1.5 py-0.5 rounded-md text-[10px] bg-gold-soft text-gold font-semibold">0</span>
+        </button>
+
+        <button id="openGlossaryBtn" class="px-3 py-2 rounded-xl text-xs font-medium surface-elevated hover:border-gold transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Glossary</span>
+        </button>
+
+        <button id="exportJournalHeaderBtn" class="px-3 py-2 rounded-xl text-xs font-medium surface-elevated hover:border-gold transition hidden sm:flex items-center gap-1.5" title="Export Practice Journal as JSON">
+          <svg class="w-3.5 h-3.5 text-sec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export Journal</span>
+        </button>
+
+        <button id="themeToggleBtn" class="p-2 rounded-xl surface-elevated hover:border-gold transition" aria-label="Toggle Light/Dark Theme" title="Toggle Light/Dark Theme">
+          <svg id="themeIconSun" class="w-4 h-4 text-gold hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="themeIconMoon" class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtle Progress Bar (10 of 112) -->
+    <div class="w-full h-0.5" style="background-color: var(--bg-elevated);">
+      <div class="h-full transition-all duration-500" style="width: 8.93%; background: linear-gradient(90deg, var(--accent-gold), var(--accent-teal));"></div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT CONTAINER
+       ======================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ======================================================================
+         VIEW 1: EXPLORER (FILTER BAR + DISCOVERY GRID)
+         ====================================================================== -->
+    <section id="explorerView" class="animate-fade-in">
+      <!-- Intro Banner -->
+      <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-gold font-medium mb-1">Interactive Consciousness Lab</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Find Your Dhāraṇā</h2>
+          <p class="text-sm text-sec mt-1 max-w-2xl">
+            Filter 10 foundational experiments from the <em>Vigyan Bhairava Tantra</em> by Kashmir Shaivism path, sensory anchor, difficulty, or duration—then decode and practice directly in your browser.
+          </p>
+        </div>
+        <div class="text-xs text-sec flex items-center gap-2">
+          <span>Showing <strong id="visibleCount" class="text-gold">10</strong> of 10 pilot verses</span>
+          <button id="resetFiltersBtn" class="underline hover:text-gold transition hidden">Reset filters</button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="surface-card rounded-2xl p-4 sm:p-5 mb-6 space-y-4">
+        <!-- Row 1: Search + Anchor Select + Duration Select -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-6 relative">
+            <svg class="w-4 h-4 text-mut absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search title, Sanskrit, translation, or neural mechanism..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm surface-elevated focus:outline-none focus:ring-1 focus:ring-amber-400/50"
+              style="color: var(--text-primary);"
+            />
+          </div>
+
+          <div class="md:col-span-3">
+            <select id="anchorSelect" class="w-full px-3.5 py-2.5 rounded-xl text-sm surface-elevated focus:outline-none cursor-pointer" style="color: var(--text-primary);">
+              <option value="All">All Sensory Anchors</option>
+              <option value="Attention">Attention</option>
+              <option value="Body">Body</option>
+              <option value="Breath">Breath</option>
+              <option value="Emotion">Emotion</option>
+              <option value="Gaze">Gaze</option>
+              <option value="Memory">Memory</option>
+              <option value="Mind">Mind</option>
+              <option value="Senses">Senses</option>
+              <option value="Sleep Transition">Sleep Transition</option>
+              <option value="Sound">Sound</option>
+              <option value="Space">Space</option>
+              <option value="Void">Void</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3">
+            <select id="durationSelect" class="w-full px-3.5 py-2.5 rounded-xl text-sm surface-elevated focus:outline-none cursor-pointer" style="color: var(--text-primary);">
+              <option value="All">All Durations</option>
+              <option value="quick">Quick (≤ 5 min)</option>
+              <option value="standard">Standard (≤ 15 min)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2: Upaya Pills + Difficulty Pills + Bookmarked Toggle -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t" style="border-color: var(--border-color);">
+          <!-- Upāya Filter Pills -->
+          <div class="flex flex-wrap items-center gap-1.5" id="upayaFilters">
+            <span class="text-[11px] uppercase tracking-wider text-mut mr-1">Upāya:</span>
+            <button data-upaya="All" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition">All</button>
+            <button data-upaya="Āṇavopāya" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition">Āṇavopāya</button>
+            <button data-upaya="Śāktopāya" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition">Śāktopāya</button>
+            <button data-upaya="Śāmbhavopāya" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium transition">Śāmbhavopāya</button>
+          </div>
+
+          <!-- Difficulty Filter Pills -->
+          <div class="flex flex-wrap items-center gap-1.5" id="difficultyFilters">
+            <span class="text-[11px] uppercase tracking-wider text-mut mr-1">Level:</span>
+            <button data-diff="All" class="diff-pill px-2.5 py-1.5 rounded-lg text-xs font-medium transition">All</button>
+            <button data-diff="Beginner" class="diff-pill px-2.5 py-1.5 rounded-lg text-xs font-medium transition">Beginner</button>
+            <button data-diff="Intermediate" class="diff-pill px-2.5 py-1.5 rounded-lg text-xs font-medium transition">Intermediate</button>
+            <button data-diff="Advanced" class="diff-pill px-2.5 py-1.5 rounded-lg text-xs font-medium transition">Advanced</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Discovery Grid -->
+      <div id="dharanaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Cards injected by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden surface-card rounded-2xl p-10 text-center">
+        <p class="font-display text-2xl text-gold mb-2">No matching Dhāraṇās</p>
+        <p class="text-sm text-sec mb-4">Try broadening your search, sensory anchor, or Upāya filter.</p>
+        <button id="emptyResetBtn" class="px-4 py-2 rounded-xl text-xs font-medium bg-gold-soft text-gold border border-gold/30 hover:opacity-90 transition">
+          Reset All Filters
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: 4-LAYER VERSE DECODER (DETAIL VIEW)
+         ====================================================================== -->
+    <section id="detailView" class="hidden animate-fade-in">
+      <!-- Top Navigation Row -->
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <button id="backToExplorerBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium surface-elevated hover:border-gold transition inline-flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>Back to Explorer</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="detailBookmarkBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium surface-elevated hover:border-gold transition inline-flex items-center gap-1.5">
+            <svg id="detailBookmarkIcon" class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span id="detailBookmarkText">Save</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Detail Header Card -->
+      <div id="detailHeader" class="surface-card rounded-2xl p-5 sm:p-7 mb-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- 4-Layer Tabs -->
+      <div class="flex overflow-x-auto gap-2 pb-2 mb-5 border-b" style="border-color: var(--border-color);" id="decoderTabs">
+        <button data-tab="original" class="decoder-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition">1. Original Text</button>
+        <button data-tab="context" class="decoder-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition">2. Traditional Context</button>
+        <button data-tab="practice" class="decoder-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition">3. Practical Protocol &amp; Lab</button>
+        <button data-tab="science" class="decoder-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition">4. Modern Science Lens</button>
+      </div>
+
+      <!-- Tab Panels -->
+      <div id="tabContent" class="mb-8">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Private Practice Journal -->
+      <div class="surface-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="font-display text-2xl font-semibold flex items-center gap-2">
+              <span class="text-gold">✦</span> Private Practice Journal
+            </h3>
+            <p class="text-xs text-sec">Stored locally in your browser (<code>localStorage</code>) — private, offline-ready, zero account required.</p>
+          </div>
+          <button id="exportJournalDetailBtn" class="px-3 py-1.5 rounded-xl text-xs font-medium surface-elevated hover:border-gold transition">
+            Export All (JSON)
+          </button>
+        </div>
+
+        <form id="journalForm" class="space-y-3 mb-5">
+          <textarea
+            id="journalInput"
+            rows="3"
+            placeholder="Log a brief observation after practicing (e.g., noticed mind-wandering slow down, felt warmth at the crown, sleep threshold clarity)..."
+            class="w-full p-3.5 rounded-xl text-sm surface-elevated focus:outline-none focus:ring-1 focus:ring-amber-400/50 resize-y"
+            style="color: var(--text-primary);"
+          ></textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gold-soft text-gold border border-gold/40 hover:opacity-90 transition">
+              Save Observation
+            </button>
+          </div>
+        </form>
+
+        <div id="journalEntriesList" class="space-y-2.5">
+          <!-- Journal entries injected here -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="border-t py-5 text-center text-xs text-mut" style="border-color: var(--border-color);">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>VBT Lab • Vigyan Bhairava Tantra (Pilot v1.1.0)</span>
+      <span>100% Static • Browser-Native Web Audio • Ready for GitHub Pages</span>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       GLOSSARY MODAL
+       ======================================================================== -->
+  <div id="glossaryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background-color: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px);">
+    <div class="surface-card rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-fade-in">
+      <div class="p-5 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <div>
+          <h3 class="font-display text-2xl font-semibold text-gold">Kashmir Shaivism Glossary</h3>
+          <p class="text-xs text-sec">12 foundational Sanskrit terms used across the Pilot Dataset</p>
+        </div>
+        <button id="closeGlossaryBtn" class="p-2 rounded-xl surface-elevated hover:border-gold transition" aria-label="Close Glossary">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="glossaryModalList" class="p-5 overflow-y-auto space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SLEEP DIMMER / FULLSCREEN OVERLAY (FOR SLEEP & EXPANSE LABS)
+       ======================================================================== -->
+  <div id="ambientOverlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 text-center transition-colors duration-1000" style="background-color: #050608;">
+    <div id="ambientOverlayContent" class="max-w-md w-full flex flex-col items-center justify-center"></div>
+    <button id="exitAmbientOverlayBtn" class="mt-10 px-5 py-2.5 rounded-full text-xs font-medium border border-white/20 text-white/70 hover:text-white hover:border-white/50 transition">
+      Exit Distraction-Free Mode
+    </button>
+  </div>
+
+  <!-- ========================================================================
+       TOAST NOTIFICATION
+       ======================================================================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg border animate-fade-in" style="background-color: var(--bg-elevated); border-color: var(--accent-gold); color: var(--text-primary);">
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION SCRIPT
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. EMBEDDED DATASET (v1.1.0)
+       Cleanly separated so it can be moved to `data/dharana_112.json` and
+       loaded via fetch() without rewriting the UI.
+       ======================================================================== */
+    const VBT_DATA = {
+      metadata: {
+        text: "Vigyan Bhairava Tantra",
+        tradition: "Kashmir Shaivism (Trika / Śaivāgama)",
+        schemaVersion: "1.1.0",
+        pilotCount: 10,
+        totalCatalogTarget: 112
+      },
+      glossary: {
+        "vikalpa": "Idea, ideation; dichotomizing thought-construct that divides experience into subject and object.",
+        "nirvikalpa": "A state of direct awareness free from conceptual thought-constructs.",
+        "dvādaśānta": "A subtle spatial measure of twelve finger-breadths (such as from the forehead to the crown/Brahmarandhra or just beyond the nostrils) used as a focal point for dissolving the mind.",
+        "citi śakti": "The dynamic, self-luminous power of universal consciousness.",
+        "tuṣṭi": "Deep, moving inner satisfaction free from external craving, vikalpas, and mental agitation (kṣobha).",
+        "anāhata nāda": "Unstruck or impactless interior sound vibrating spontaneously without physical percussion.",
+        "bhairavī mudrā": "A yogic gaze in which the eyes remain open and unblinking toward the outside world while attention is turned completely inward.",
+        "viśrānti": "Deep rest, repose, or stillness in one's essential nature.",
+        "vṛtti": "Mental mode, wave, or fluctuation.",
+        "āṇavopāya": "The individual means: techniques anchored in breath, body, posture, or sensory objects.",
+        "śāktopāya": "The empowered/mental means: techniques working directly with thought, contemplation, emotion, and pure awareness.",
+        "śāmbhavopāya": "The direct means: effortless, non-conceptual immersion into pure awareness without intermediate steps."
+      },
+      dharanas: [
+        {
+          id: "vbt-050",
+          dharanaNumber: 27,
+          verseNumber: "50",
+          title: "Dissolving Mind in the Dvādaśānta",
+          sanskrit: "सर्वतः स्वशरीरस्य द्वादशान्ते मनोलयात् । दृढबुद्धेर्दृढीभूतं तत्त्वलक्ष्यं प्रवर्तते ॥ ५० ॥",
+          transliteration: "Sarvataḥ svaśarīrasya dvādaśānte manolayāt / Dṛḍhabuddher dṛḍhībhūtaṁ tattvalakṣyaṁ pravartate",
+          translation: "When the body of the yogī is penetrated by consciousness in all parts and his mind, made firm by one-pointedness, is dissolved in the dvādaśānta situated in the body, then that yogī whose intellect has become firm experiences the characteristic of Reality.",
+          upaya: "Āṇavopāya",
+          upayaTransition: "Leads to Śāktopāya",
+          anchors: ["Body", "Space"],
+          difficulty: "Intermediate",
+          duration: { minMinutes: 5, maxMinutes: 15, label: "5–15 min", timing: "Seated session" },
+          interactiveTool: "body-scan-timer",
+          glossaryTerms: ["dvādaśānta", "āṇavopāya", "śāktopāya"],
+          traditionalContext: "Classical commentators identify internal dvādaśāntas (spans of twelve finger-breadths) along the body—especially from the forehead to the crown (Brahmarandhra). Ānandabhaṭṭa also notes it can signify the central channel (suṣumnā) or cosmic void.",
+          practicalSteps: [
+            "Sit upright and sweep awareness slowly through every region of the body until the whole body feels vividly inhabited.",
+            "Gather that diffuse bodily awareness into a single steady focus at the crown of the head (Brahmarandhra).",
+            "Hold attention there without strain, letting scattered thoughts dissolve into the stillness of that focal point."
+          ],
+          scienceLens: {
+            mechanisms: ["Interoceptive body-mapping (insular cortex)", "Focused-attention (FA) executive control"],
+            alignment: "Parallels body-scan and focused-attention protocols that first stabilize interoceptive awareness before narrowing attentional bandwidth to reduce mind-wandering.",
+            divergence: "Neuroscience treats bodily focal points as somatosensory attention anchors rather than literal subtle-energy hubs opening onto universal Reality."
+          }
+        },
+        {
+          id: "vbt-059",
+          dharanaNumber: 36,
+          verseNumber: "59",
+          title: "Gazing into the Empty Jar",
+          sanskrit: "घटादिभाजने दृष्टिं भित्तीस्त्यक्त्वा विनिक्षिपेत् । तल्लयं तत्क्षणाद्गत्वा तल्लयात्तन्मयो भवेत् ॥ ५९ ॥",
+          transliteration: "Ghaṭādibhājane dṛṣṭiṁ bhittīs tyaktvā vinikṣipet / Tallayaṁ tatkṣaṇād gatvā tallayāt tanmayo bhavet",
+          translation: "A yogī should cast his eyes into the empty space inside a jar or any other vessel, leaving aside the enclosing walls. His mind will instantly become absorbed in that empty space; expanding it into total void, he realizes identification with the Supreme.",
+          upaya: "Śāmbhavopāya",
+          upayaTransition: null,
+          anchors: ["Gaze", "Space", "Void"],
+          difficulty: "Beginner",
+          duration: { minMinutes: 2, maxMinutes: 5, label: "2–5 min", timing: "Anytime" },
+          interactiveTool: "void-gaze-canvas",
+          glossaryTerms: ["śāmbhavopāya"],
+          traditionalContext: "The empty interior of a vessel serves as a training wheel for perceptual figure-ground reversal: once the mind ignores the solid walls and rests in the enclosed space, that space is mentally extended into unbounded void (śūnya).",
+          practicalSteps: [
+            "Place a cup, bowl, or jar in front of you—or use the on-screen vessel aperture.",
+            "Look directly into the empty interior while deliberately ignoring the rim and walls.",
+            "Let the sense of boundary fade until the empty space inside feels continuous with the space around you."
+          ],
+          scienceLens: {
+            mechanisms: ["Figure-ground perceptual reversal", "Dorsal/ventral visual stream modulation"],
+            alignment: "Deliberately attending to negative space interrupts automatic object-recognition loops, creating a brief drop in conceptual labeling.",
+            divergence: "Cognitive science explains the experience as an attentional shift from object-centered to spatial-field processing, not direct contact with a metaphysical absolute."
+          }
+        },
+        {
+          id: "vbt-070",
+          dharanaNumber: 47,
+          verseNumber: "70",
+          title: "Delight Inherent in Memory",
+          sanskrit: "लेहनामन्थनाकोटैः स्त्रीसुखस्य भरात्स्मृतेः । शक्त्यभावेऽपि देवेशि भवेदानन्दसंप्लवः ॥ ७० ॥",
+          transliteration: "Lehanāmanthanākoṭaiḥ strīsukhasya bharāt smṛteḥ / Śaktyabhāve'pi deveśi bhaved ānandasamplavaḥ",
+          translation: "O Goddess, even in the absence of a partner, there is a flood of delight simply through the vivid memory of intimate pleasure such as kissing and embracing.",
+          upaya: "Śāktopāya",
+          upayaTransition: null,
+          anchors: ["Emotion", "Memory"],
+          difficulty: "Intermediate",
+          duration: { minMinutes: 3, maxMinutes: 8, label: "3–8 min", timing: "Quiet reflection" },
+          interactiveTool: "stillness-timer",
+          glossaryTerms: ["śāktopāya"],
+          traditionalContext: "Commentaries emphasize that because intense delight can arise purely from memory without an external partner present, the bliss is inherently generated from within consciousness itself rather than residing in external objects.",
+          practicalSteps: [
+            "Recall a moment of intense warmth, affection, or sensory delight so vividly that you feel its physical resonance in the body.",
+            "Once the wave of pleasure rises, drop the mental story or image of the external person or trigger.",
+            "Rest directly in the raw, objectless sensation of inner warmth and delight."
+          ],
+          scienceLens: {
+            mechanisms: ["Endogenous reward-circuit activation", "Affective savoring & interoceptive decoupling"],
+            alignment: "Demonstrates that emotional pleasure is endogenously constructed by the brain's reward and affective networks rather than physically imported from external stimuli.",
+            divergence: "Neuroscience attributes the delight to dopaminergic/opioid reward circuitry activated by episodic memory, whereas Tantra interprets it as a glimpse of intrinsic cosmic bliss (ānanda)."
+          }
+        },
+        {
+          id: "vbt-074",
+          dharanaNumber: 51,
+          verseNumber: "74",
+          title: "Resting in Unagitated Satisfaction (Tuṣṭi)",
+          sanskrit: "यत्र यत्र मनस्तुष्टिर्मनस्तत्रैव धारयेत् । तत्र तत्र परानन्दस्वरूपं सम्प्रवर्तते ॥ ७४ ॥",
+          transliteration: "Yatra yatra manas tuṣṭir manas tatraiva dhārayet / Tatra tatra parānandasvarūpaṁ sampravartate",
+          translation: "Wherever the mind finds deep satisfaction without agitation, let it be concentrated right there. In every such instance, the true nature of supreme bliss manifests.",
+          upaya: "Śāktopāya",
+          upayaTransition: null,
+          anchors: ["Emotion", "Mind"],
+          difficulty: "Beginner",
+          duration: { minMinutes: 1, maxMinutes: 5, label: "1–5 min", timing: "Daily life moments" },
+          interactiveTool: "stillness-timer",
+          glossaryTerms: ["tuṣṭi", "vikalpa", "śāktopāya"],
+          traditionalContext: "Here tuṣṭi does not mean restless craving or sensory overstimulation, but a quiet, moving absorption where external distractions fade, thought-constructs (vikalpas) subside, and agitation (kṣobha) ceases.",
+          practicalSteps: [
+            "Notice a moment of genuine, unhurried contentment—such as hearing a resonant chord, tasting warm tea, or watching light shift.",
+            "Keep attention anchored in the feeling of contentment itself without trying to analyze or prolong it.",
+            "Sink beneath the pleasant object into the quiet fullness behind the experience."
+          ],
+          scienceLens: {
+            mechanisms: ["Parasympathetic calm-contentment regulation", "Attentional absorption (flow)"],
+            alignment: "Maps closely to positive-affect meditation and flow states, where low-arousal contentment quiets threat-monitoring and self-referential chatter.",
+            divergence: "Psychology views contentment as an adaptive homeostatic affective state rather than a portal to an ontological absolute."
+          }
+        },
+        {
+          id: "vbt-075",
+          dharanaNumber: 52,
+          verseNumber: "75",
+          title: "The Threshold Before Sleep",
+          sanskrit: "अनागतायां निद्रायां प्रणष्टे बाह्यगोचरे । सावस्था मनसा गम्या परा देवी प्रकाशते ॥ ७५ ॥",
+          transliteration: "Anāgatāyāṁ nidrāyāṁ praṇaṣṭe bāhyagocare / Sāvasthā manasā gamyā parā devī prakāśate",
+          translation: "When sleep has not yet arrived and awareness of the external world has faded away, that threshold state is accessible to the mind; there the Supreme Goddess shines forth.",
+          upaya: "Śāktopāya",
+          upayaTransition: "Leads to Śāmbhavopāya",
+          anchors: ["Sleep Transition", "Mind"],
+          difficulty: "Intermediate",
+          duration: { minMinutes: 5, maxMinutes: 15, label: "5–15 min", timing: "Bedtime / naps" },
+          interactiveTool: "sleep-threshold-dimmer",
+          glossaryTerms: ["śāktopāya", "śāmbhavopāya"],
+          traditionalContext: "Targets the razor-thin liminal gap between waking (jāgrat) and sleep (nidrā), when outward sensory processing shuts down before dullness or dreaming takes over.",
+          practicalSteps: [
+            "Lie down at bedtime or during a quiet afternoon rest with dimmed light.",
+            "Watch the exact moment external sounds and bodily heaviness begin to recede while you are still lucid.",
+            "Stay gently awake inside that silent, content-free transition without forcing yourself either to sleep or to stay alert."
+          ],
+          scienceLens: {
+            mechanisms: ["Hypnagogic transition (N1 sleep onset)", "Thalamic sensory gating", "Minimal Phenomenal Experience (MPE)"],
+            alignment: "Modern sleep neuroscience identifies the N1 transition as a state where thalamic gating disconnects external sensory input while brief pockets of metacognitive lucidity can persist.",
+            divergence: "Neuroscience treats hypnagogia as a transient neural state transition, whereas Tantra treats the lucid gap as a direct revelation of non-dual awareness."
+          }
+        },
+        {
+          id: "vbt-092",
+          dharanaNumber: 69,
+          verseNumber: "92",
+          title: "Self as Unlimited Sky",
+          sanskrit: "व्योमाकारं स्वमात्मानं ध्यायेद्दिग्भिरनावृतम् । निराश्रया चितिः शक्तिः स्वरूपं दर्शयेत्तदा ॥ ९२ ॥",
+          transliteration: "Vyomākāraṁ svam ātmānaṁ dhyāyed digbhir anāvṛtam / Nirāśrayā citiḥ śaktiḥ svarūpaṁ darśayet tadā",
+          translation: "When one contemplates oneself in the form of a vast firmament, unbounded in any direction whatsoever, then the power of consciousness (citi śakti), freed of all props, reveals her true nature.",
+          upaya: "Śāktopāya",
+          upayaTransition: null,
+          anchors: ["Space", "Void", "Mind"],
+          difficulty: "Intermediate",
+          duration: { minMinutes: 5, maxMinutes: 15, label: "5–15 min", timing: "Seated or lying down" },
+          interactiveTool: "expanse-visual",
+          glossaryTerms: ["citi śakti", "nirvikalpa", "śāktopāya"],
+          traditionalContext: "By imagining the self as boundless sky (vyoman) free of directional edges or bodily borders, consciousness drops its habitual supports and shines in its non-conceptual (nirvikalpa) state.",
+          practicalSteps: [
+            "Close your eyes and notice the felt boundary of your skin and head.",
+            "Gradually imagine that boundary dissolving outward in every direction—above, below, left, right, front, and back.",
+            "Rest as an open, directionless sky in which sensations and sounds appear like passing clouds."
+          ],
+          scienceLens: {
+            mechanisms: ["Temporoparietal junction (TPJ) body-boundary attenuation", "Self-transcendent spatial awareness"],
+            alignment: "Studies of non-dual and boundless-space meditation show reduced activity in parietal regions that compute egocentric body boundaries, producing measurable feelings of spatial expansiveness.",
+            divergence: "Neuroscience models boundary dissolution as a shift in neural self-representation rather than proof that consciousness is literally coextensive with physical space."
+          }
+        },
+        {
+          id: "vbt-113-114",
+          dharanaNumber: 89,
+          verseNumber: "113-114",
+          title: "Unblinking Gaze & Impactless Sound",
+          sanskrit: "संप्रदायमिमं देवि शृणु सम्यग्वदाम्यहम् । कैवल्यं जायते सद्यो नेत्रयोः स्तब्धमात्रयोः ॥ ११३ ॥ संकोचं कर्णयोः कृत्वा ह्यधोद्वारे तथैव च । अनच्कमहलं ध्यायन्विशेद्ब्रह्म सनातनम् ॥ ११४ ॥",
+          transliteration: "Sampradāyam imaṁ devi śṛṇu samyag vadāmyaham / Kaivalyaṁ jāyate sadyo netrayoḥ stabdhamātrayoḥ // Saṁkocaṁ karṇayoḥ kṛtvā hy adhodvāre tathaiva ca / Anackam ahalaṁ dhyāyan viśed brahma sanātanam",
+          translation: "If the eyes are fixed without blinking while turned to the reality within, liberation (kaivalya) occurs immediately. Closing the openings of the ears and contracting the lower aperture, and meditating on the interior impactless sound without vowel or consonant, one enters the eternal Brahman.",
+          upaya: "Āṇavopāya",
+          upayaTransition: null,
+          anchors: ["Gaze", "Sound", "Body"],
+          difficulty: "Advanced",
+          duration: { minMinutes: 3, maxMinutes: 10, label: "3–10 min", timing: "Quiet, low-light room" },
+          interactiveTool: "gaze-and-nada-lab",
+          glossaryTerms: ["bhairavī mudrā", "anāhata nāda", "vikalpa", "āṇavopāya"],
+          traditionalContext: "Verse 113 describes Bhairavī Mudrā—eyes open and still externally, attention turned inward—which Kṣemarāja notes dissolves the network of vikalpas. Verse 114 pairs sensory closure (ears and pelvic floor) with listening to anāhata dhvani, the subtle sound beyond spoken vowels and consonants.",
+          practicalSteps: [
+            "Softly rest your open eyes on a neutral point without straining or darting your gaze, while shifting attention inward.",
+            "Optionally cup or gently close your ears for 30–60 seconds to block external noise and listen to the subtle internal hum.",
+            "Attend to the continuous, syllable-free background resonance rather than chasing specific thoughts."
+          ],
+          scienceLens: {
+            mechanisms: ["Troxler perceptual fading", "Saccade suppression", "Auditory sensory deprivation & spontaneous neural noise"],
+            alignment: "Suppressing eye saccades reduces visual-attentional shifts and can induce perceptual fading, while blocking external sound brings endogenous auditory/vascular hums into clear focus.",
+            divergence: "Auditory science attributes internal humming to blood flow, cochlear mechanics, or spontaneous auditory cortex firing rather than a cosmic unstruck sound."
+          }
+        },
+        {
+          id: "vbt-117",
+          dharanaNumber: 92,
+          verseNumber: "117",
+          title: "Consciousness Through the Senses",
+          sanskrit: "यत्र यत्राक्षमार्गेण चैतन्यं व्यज्यते विभोः । तस्य तन्मात्रधर्मित्वाच्चिल्लयाद्भरितात्मता ॥ ११७ ॥",
+          transliteration: "Yatra yatrākṣamārgeṇa caitanyaṁ vyajyate vibhoḥ / Tasya tanmātradharmitvāc cillayād bharitātmatā",
+          translation: "On every occasion that consciousness is revealed through the sensory organs, contemplate that very awareness appearing through the senses as pure Universal Consciousness; dissolving the mind into it, one attains plenitude.",
+          upaya: "Śāktopāya",
+          upayaTransition: null,
+          anchors: ["Senses", "Attention"],
+          difficulty: "Beginner",
+          duration: { minMinutes: 2, maxMinutes: 5, label: "2–5 min", timing: "Anytime" },
+          interactiveTool: "sensory-awareness-bell",
+          glossaryTerms: ["śāktopāya"],
+          traditionalContext: "Rather than withdrawing from the five senses, this practice treats every sight, sound, or touch as a direct aperture of consciousness itself, dissolving the felt split between external sensation and inner awareness.",
+          practicalSteps: [
+            "Pick one active sense right now—the sound in the room, the weight of your hands, or the colors in your field of view.",
+            "Shift focus from the labeled object ('chair', 'traffic') to the sheer fact of knowing or experiencing it.",
+            "Let the sense-impression and the awareness of it merge into a single seamless field."
+          ],
+          scienceLens: {
+            mechanisms: ["Open-monitoring (OM) mindfulness", "Predictive-processing de-reification"],
+            alignment: "Closely parallels open-monitoring practices that decouple raw sensory input from automatic semantic labeling and emotional reactivity.",
+            divergence: "Neuroscience frames sensory experience as cortical representation of physical signals, not a direct manifestation of omnipresent consciousness."
+          }
+        },
+        {
+          id: "vbt-129",
+          dharanaNumber: 104,
+          verseNumber: "129",
+          title: "Releasing Mental Supports",
+          sanskrit: "यत्र यत्र मनो याति तत्तत्तेनैव तत्क्षणम् । परित्यज्यानवस्थित्या निस्तरङ्गस्ततो भवेत् ॥ १२९ ॥",
+          transliteration: "Yatra yatra mano yāti tattat tenaiva tatkṣaṇam / Parityajyānavasthityā nistaraṅgas tato bhavet",
+          translation: "Towards whatever object the mind goes, remove it from there immediately by that very mind; by not allowing it to settle on any support, one becomes free from mental agitation.",
+          upaya: "Śāktopāya",
+          upayaTransition: null,
+          anchors: ["Mind", "Attention"],
+          difficulty: "Advanced",
+          duration: { minMinutes: 5, maxMinutes: 15, label: "5–15 min", timing: "Seated session" },
+          interactiveTool: "stillness-timer",
+          glossaryTerms: ["vṛtti", "viśrānti", "śāktopāya"],
+          traditionalContext: "Combines detachment (vairāgya) and steady practice (abhyāsa): the instant attention hooks onto a distraction, it is dropped without replacing it with another object, leaving the mind wave-free (nistaraṅga).",
+          practicalSteps: [
+            "Sit quietly with eyes closed or softly lowered.",
+            "The exact instant you notice attention latching onto a thought, plan, or itch, drop it immediately without judging or analyzing it.",
+            "Rest in the brief, wave-free stillness before the next thought arises, repeating gently each time the mind hooks."
+          ],
+          scienceLens: {
+            mechanisms: ["Metacognitive monitoring", "Default Mode Network (DMN) disengagement", "Salience Network switching"],
+            alignment: "Directly mirrors cognitive-control training in meditation, where the Salience Network detects mind-wandering and rapidly disengages DMN narrative loops.",
+            divergence: "Neuroscience describes the resulting calm as reduced cortical narrative processing rather than uncovering a timeless metaphysical witness."
+          }
+        },
+        {
+          id: "vbt-154-156",
+          dharanaNumber: null,
+          verseNumber: "154-156",
+          title: "The Spontaneous Haṁsa Breath",
+          sanskrit: "सकारेण बहिर्याति हकारेण विशेत्पुनः । हंसहंसेत्यमुं मन्त्रं जीवो जपति नित्यशः ॥ १५५ ॥ षट्शतानि दिवारात्रौ सहस्राण्येकविंशतिः । जपो देव्याः समुद्दिष्टः सुलभो दुर्लभो जडैः ॥ १५६ ॥",
+          transliteration: "Sakāreṇa bahir yāti hakāreṇa viśet punaḥ / Haṁsa haṁsety amuṁ mantraṁ jīvo japati nityaśaḥ // Ṣaṭśatāni divārātrau sahasrāṇy ekaviṁśatiḥ / Japo devyāḥ samuddiṣṭaḥ sulabho durlabho jaḍaiḥ",
+          translation: "The breath moves out with the sound 'Sa' and enters again with the sound 'Ha'. Thus every living being continuously recites the mantra 'Haṁsa, Haṁsa' 21,600 times across day and night.",
+          upaya: "Āṇavopāya",
+          upayaTransition: "Leads to Śāktopāya",
+          anchors: ["Breath", "Sound"],
+          difficulty: "Beginner",
+          duration: { minMinutes: 3, maxMinutes: 10, label: "3–10 min", timing: "Anytime" },
+          interactiveTool: "breath-pacer",
+          glossaryTerms: ["anāhata nāda", "āṇavopāya", "śāktopāya"],
+          traditionalContext: "Found in the closing verses of the text, this teaching reframes ordinary breathing as effortless, continuous mantra recitation (ajapā japa). At roughly 15 breaths per minute (900/hour × 24 hours = 21,600), the autonomic breath itself becomes the primary meditation object.",
+          practicalSteps: [
+            "Do not force or alter your breathing rhythm at first; simply listen to the natural airflow.",
+            "Notice the subtle soft 'Ha' sound on the natural inhalation and the soft 'Sa' sound on the natural exhalation.",
+            "Let awareness ride the spontaneous cycle for 2–3 minutes without manually pushing the breath."
+          ],
+          scienceLens: {
+            mechanisms: ["Respiratory-vagal coupling", "Autonomic interoception", "Brainstem respiratory-pacemaker awareness"],
+            alignment: "21,600 breaths/day equals exactly 15 breaths/minute—right in the middle of the modern clinical resting respiratory rate (12–20 breaths/min). Attending passively to breath rhythm stabilizes heart-rate variability and calms sympathetic arousal.",
+            divergence: "Physiology explains the airflow sound as turbulent air moving across the glottis and nasal passages rather than an inherent cosmic mantra."
+          }
+        }
+      ]
+    };
+
+    /* ========================================================================
+       2. WEB AUDIO ENGINE (Zero external audio files; clean lifecycle)
+       ======================================================================== */
+    const AudioEngine = {
+      ctx: null,
+      activeNodes: [],
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+        return this.ctx;
+      },
+
+      stopAll() {
+        this.activeNodes.forEach(node => {
+          try {
+            if (node.stop) node.stop();
+            if (node.disconnect) node.disconnect();
+          } catch (e) {}
+        });
+        this.activeNodes = [];
+      },
+
+      // Gentle singing-bowl chime
+      playBell(freq = 396, duration = 3.2, volume = 0.14) {
+        try {
+          const ctx = this.ensureContext();
+          const now = ctx.currentTime;
+          const masterGain = ctx.createGain();
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.exponentialRampToValueAtTime(volume, now + 0.04);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          masterGain.connect(ctx.destination);
+
+          // Fundamental + subtle harmonic overtone
+          [1, 2.756].forEach((mult, idx) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq * mult, now);
+            g.gain.setValueAtTime(idx === 0 ? 1 : 0.22, now);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + duration + 0.05);
+            this.activeNodes.push(osc);
+          });
+        } catch (e) {
+          console.warn("Audio unavailable:", e);
+        }
+      },
+
+      // Soft breath phase tick/chime
+      playSoftTone(freq = 288, duration = 0.9, volume = 0.06) {
+        try {
+          const ctx = this.ensureContext();
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.05);
+          this.activeNodes.push(osc);
+        } catch (e) {}
+      },
+
+      // Continuous subtle drone for Anāhata Nāda Lab
+      startDrone(freq = 136.1, volume = 0.08) {
+        this.stopAll();
+        const ctx = this.ensureContext();
+        const now = ctx.currentTime;
+
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.exponentialRampToValueAtTime(Math.max(0.001, volume), now + 1.2);
+        master.connect(ctx.destination);
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = "sine";
+        osc2.type = "sine";
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 1.5, now); // subtle fifth
+
+        const g2 = ctx.createGain();
+        g2.gain.setValueAtTime(0.18, now);
+
+        osc1.connect(master);
+        osc2.connect(g2);
+        g2.connect(master);
+
+        osc1.start(now);
+        osc2.start(now);
+        this.activeNodes.push(osc1, osc2, master);
+
+        return {
+          setFreq(newFreq) {
+            const t = ctx.currentTime;
+            osc1.frequency.setTargetAtTime(newFreq, t, 0.08);
+            osc2.frequency.setTargetAtTime(newFreq * 1.5, t, 0.08);
+          },
+          setVolume(newVol) {
+            const t = ctx.currentTime;
+            master.gain.setTargetAtTime(Math.max(0.0001, newVol), t, 0.08);
+          },
+          fadeToSilence(seconds = 15, onDone) {
+            const t = ctx.currentTime;
+            master.gain.cancelScheduledValues(t);
+            master.gain.setValueAtTime(Math.max(0.0005, master.gain.value), t);
+            master.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+            setTimeout(() => {
+              AudioEngine.stopAll();
+              if (onDone) onDone();
+            }, seconds * 1000 + 100);
+          }
+        };
+      }
+    };
+
+    /* ========================================================================
+       3. APPLICATION STATE & STORAGE
+       ======================================================================== */
+    const STORAGE_KEYS = {
+      BOOKMARKS: "vbt_lab_bookmarks_v1",
+      JOURNAL: "vbt_lab_journal_v1",
+      THEME: "vbt_lab_theme_v1"
+    };
+
+    const state = {
+      search: "",
+      upaya: "All",
+      anchor: "All",
+      difficulty: "All",
+      duration: "All",
+      bookmarkedOnly: false,
+      bookmarks: loadJSON(STORAGE_KEYS.BOOKMARKS, []),
+      journal: loadJSON(STORAGE_KEYS.JOURNAL, {}),
+      activeVerseId: null,
+      activeTab: "original",
+      activeCleanup: null // Cleans up timers/audio when leaving a Micro-Lab
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.warn("Storage write failed:", e);
+      }
+    }
+
+    function cleanupActiveLab() {
+      if (typeof state.activeCleanup === "function") {
+        state.activeCleanup();
+        state.activeCleanup = null;
+      }
+      AudioEngine.stopAll();
+    }
+
+    /* ========================================================================
+       4. UTILITIES (Toast, Clipboard, Formatting)
+       ======================================================================== */
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Verse copied to clipboard");
+      } catch {
+        showToast("Unable to copy automatically");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function formatMMSS(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function getUpayaStyle(upaya) {
+      if (upaya === "Āṇavopāya") return "bg-gold-soft text-gold";
+      if (upaya === "Śāktopāya") return "bg-teal-soft text-teal";
+      return "bg-violet-soft text-violet";
+    }
+
+    function getDifficultyDot(diff) {
+      if (diff === "Beginner") return "bg-emerald-400";
+      if (diff === "Intermediate") return "bg-amber-400";
+      return "bg-rose-400";
+    }
+
+    /* ========================================================================
+       5. THEME MANAGEMENT
+       ======================================================================== */
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.THEME) || "dark";
+      applyTheme(saved);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(STORAGE_KEYS.THEME, theme);
+      document.getElementById("themeIconSun").classList.toggle("hidden", theme === "dark");
+      document.getElementById("themeIconMoon").classList.toggle("hidden", theme === "light");
+    }
+
+    /* ========================================================================
+       6. EXPLORER FILTERING & RENDERING
+       ======================================================================== */
+    function getFilteredDharanas() {
+      const q = state.search.trim().toLowerCase();
+      return VBT_DATA.dharanas.filter(d => {
+        if (state.bookmarkedOnly && !state.bookmarks.includes(d.id)) return false;
+        if (state.upaya !== "All" && d.upaya !== state.upaya) return false;
+        if (state.anchor !== "All" && !d.anchors.includes(state.anchor)) return false;
+        if (state.difficulty !== "All" && d.difficulty !== state.difficulty) return false;
+        if (state.duration === "quick" && d.duration.minMinutes > 5) return false;
+        if (state.duration === "standard" && d.duration.maxMinutes > 15) return false;
+
+        if (q) {
+          const haystack = [
+            d.title,
+            d.verseNumber,
+            d.sanskrit,
+            d.transliteration,
+            d.translation,
+            d.upaya,
+            ...d.anchors,
+            ...d.scienceLens.mechanisms
+          ].join(" ").toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateFilterPillsUI() {
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        const active = btn.dataset.upaya === state.upaya;
+        btn.style.backgroundColor = active ? "var(--accent-gold-soft)" : "transparent";
+        btn.style.color = active ? "var(--accent-gold)" : "var(--text-secondary)";
+        btn.style.border = active ? "1px solid rgba(212,163,89,0.45)" : "1px solid transparent";
+      });
+
+      document.querySelectorAll(".diff-pill").forEach(btn => {
+        const active = btn.dataset.diff === state.difficulty;
+        btn.style.backgroundColor = active ? "var(--accent-teal-soft)" : "transparent";
+        btn.style.color = active ? "var(--accent-teal)" : "var(--text-secondary)";
+        btn.style.border = active ? "1px solid rgba(78,205,196,0.45)" : "1px solid transparent";
+      });
+
+      const savedBtn = document.getElementById("headerSavedBtn");
+      savedBtn.style.borderColor = state.bookmarkedOnly ? "var(--accent-gold)" : "var(--border-color)";
+      document.getElementById("savedCountBadge").textContent = state.bookmarks.length;
+
+      const hasFilters = state.search || state.upaya !== "All" || state.anchor !== "All" || state.difficulty !== "All" || state.duration !== "All" || state.bookmarkedOnly;
+      document.getElementById("resetFiltersBtn").classList.toggle("hidden", !hasFilters);
+    }
+
+    function renderExplorer() {
+      updateFilterPillsUI();
+      const items = getFilteredDharanas();
+      document.getElementById("visibleCount").textContent = items.length;
+
+      const grid = document.getElementById("dharanaGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (items.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = items.map(d => {
+        const isSaved = state.bookmarks.includes(d.id);
+        const dharanaBadge = d.dharanaNumber ? `Dhāraṇā ${d.dharanaNumber}` : "Appendix";
+        return `
+          <article class="surface-card surface-card-interactive rounded-2xl p-5 flex flex-col justify-between cursor-pointer" data-open-id="${d.id}">
+            <div>
+              <!-- Top Row -->
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold surface-elevated text-gold">v. ${d.verseNumber}</span>
+                  <span class="text-[11px] text-mut">${dharanaBadge}</span>
+                </div>
+                <button
+                  class="bookmark-card-btn p-1.5 rounded-lg hover:bg-gold-soft transition"
+                  data-bookmark-id="${d.id}"
+                  aria-label="Bookmark Dhāraṇā"
+                  title="${isSaved ? 'Remove from Saved' : 'Save Dhāraṇā'}"
+                >
+                  <svg class="w-4 h-4 ${isSaved ? 'text-gold' : 'text-mut'}" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Title -->
+              <h3 class="font-display text-xl font-semibold leading-snug mb-2">${d.title}</h3>
+
+              <!-- Badges -->
+              <div class="flex flex-wrap items-center gap-1.5 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${getUpayaStyle(d.upaya)}">${d.upaya}</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] surface-elevated text-sec">
+                  <span class="w-1.5 h-1.5 rounded-full ${getDifficultyDot(d.difficulty)}"></span>
+                  ${d.difficulty}
+                </span>
+              </div>
+
+              <!-- Duration & Timing -->
+              <p class="text-xs text-sec mb-3 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-mut shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>${d.duration.label} • ${d.duration.timing}</span>
+              </p>
+
+              <!-- Anchors -->
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                ${d.anchors.map(a => `<span class="px-2 py-0.5 rounded-md text-[11px] text-mut border" style="border-color: var(--border-color);">${a}</span>`).join("")}
+              </div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="pt-3 border-t flex items-center justify-between" style="border-color: var(--border-color);">
+              <span class="text-[11px] text-teal font-medium">Lab: ${formatToolName(d.interactiveTool)}</span>
+              <span class="text-xs font-medium text-gold">Practice / Decode →</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Bind card clicks
+      grid.querySelectorAll("[data-open-id]").forEach(card => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest(".bookmark-card-btn")) return;
+          openVerseDetail(card.dataset.openId);
+        });
+      });
+
+      // Bind bookmark buttons
+      grid.querySelectorAll(".bookmark-card-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleBookmark(btn.dataset.bookmarkId);
+        });
+      });
+    }
+
+    function formatToolName(tool) {
+      const map = {
+        "breath-pacer": "Haṁsa Breath Pacer",
+        "void-gaze-canvas": "Empty Vessel Gaze",
+        "gaze-and-nada-lab": "Gaze & Nāda Synth",
+        "body-scan-timer": "Dvādaśānta Scan",
+        "sleep-threshold-dimmer": "Sleep Dimmer",
+        "expanse-visual": "Sky Expanse",
+        "sensory-awareness-bell": "Sensory Bell",
+        "stillness-timer": "Stillness Timer"
+      };
+      return map[tool] || "Practice Timer";
+    }
+
+    function toggleBookmark(id) {
+      const idx = state.bookmarks.indexOf(id);
+      if (idx >= 0) {
+        state.bookmarks.splice(idx, 1);
+        showToast("Removed from Saved");
+      } else {
+        state.bookmarks.push(id);
+        showToast("Saved to My Dhāraṇās");
+      }
+      saveJSON(STORAGE_KEYS.BOOKMARKS, state.bookmarks);
+      renderExplorer();
+      if (state.activeVerseId === id) updateDetailBookmarkUI(id);
+    }
+
+    /* ========================================================================
+       7. 4-LAYER VERSE DECODER VIEW
+       ======================================================================== */
+    function openVerseDetail(id, defaultTab = "original") {
+      cleanupActiveLab();
+      const verse = VBT_DATA.dharanas.find(d => d.id === id);
+      if (!verse) return;
+
+      state.activeVerseId = id;
+      state.activeTab = defaultTab;
+
+      document.getElementById("explorerView").classList.add("hidden");
+      document.getElementById("detailView").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      renderDetailHeader(verse);
+      updateDetailBookmarkUI(id);
+      renderDecoderTab(verse, state.activeTab);
+      renderJournalEntries(id);
+    }
+
+    function closeVerseDetail() {
+      cleanupActiveLab();
+      state.activeVerseId = null;
+      document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("explorerView").classList.remove("hidden");
+      renderExplorer();
+    }
+
+    function updateDetailBookmarkUI(id) {
+      const isSaved = state.bookmarks.includes(id);
+      const icon = document.getElementById("detailBookmarkIcon");
+      const text = document.getElementById("detailBookmarkText");
+      icon.setAttribute("fill", isSaved ? "currentColor" : "none");
+      text.textContent = isSaved ? "Saved" : "Save";
+    }
+
+    function renderDetailHeader(d) {
+      const dharanaBadge = d.dharanaNumber ? `Dhāraṇā ${d.dharanaNumber}` : "Closing Appendix";
+      document.getElementById("detailHeader").innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-gold-soft text-gold">Verse ${d.verseNumber}</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs surface-elevated text-sec">${dharanaBadge}</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-medium ${getUpayaStyle(d.upaya)}">${d.upaya}${d.upayaTransition ? ` • ${d.upayaTransition}` : ""}</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs surface-elevated text-sec">
+            <span class="w-1.5 h-1.5 rounded-full ${getDifficultyDot(d.difficulty)}"></span>
+            ${d.difficulty}
+          </span>
+        </div>
+        <h2 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight mb-3">${d.title}</h2>
+        <div class="flex flex-wrap items-center gap-4 text-xs text-sec">
+          <span class="inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ${d.duration.label} (${d.duration.timing})
+          </span>
+          <div class="flex flex-wrap gap-1.5">
+            ${d.anchors.map(a => `<span class="px-2 py-0.5 rounded-md text-[11px] border" style="border-color: var(--border-color);">${a}</span>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDecoderTab(d, tabName) {
+      cleanupActiveLab();
+      state.activeTab = tabName;
+
+      // Update tab button styles
+      document.querySelectorAll(".decoder-tab").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.style.backgroundColor = active ? (tabName === "science" ? "var(--accent-teal-soft)" : "var(--accent-gold-soft)") : "transparent";
+        btn.style.color = active ? (tabName === "science" ? "var(--accent-teal)" : "var(--accent-gold)") : "var(--text-secondary)";
+        btn.style.border = active ? `1px solid ${tabName === "science" ? "rgba(78,205,196,0.45)" : "rgba(212,163,89,0.45)"}` : "1px solid transparent";
+      });
+
+      const container = document.getElementById("tabContent");
+
+      if (tabName === "original") {
+        container.innerHTML = `
+          <div class="surface-card rounded-2xl p-6 sm:p-8 space-y-6 animate-fade-in">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-xs uppercase tracking-[0.2em] text-gold font-medium">Devanāgarī &amp; Translation</span>
+              <button id="copyVerseBtn" class="px-3 py-1.5 rounded-xl text-xs font-medium surface-elevated hover:border-gold transition inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy Verse</span>
+              </button>
+            </div>
+
+            <div class="p-5 sm:p-6 rounded-2xl surface-elevated text-center">
+              <p class="font-sanskrit text-2xl sm:text-3xl leading-relaxed text-gold mb-4">${d.sanskrit}</p>
+              <p class="italic text-sm sm:text-base text-sec leading-relaxed">${d.transliteration}</p>
+            </div>
+
+            <div>
+              <h4 class="text-xs uppercase tracking-widest text-mut mb-2">English Translation</h4>
+              <p class="font-display text-xl sm:text-2xl leading-relaxed">${d.translation}</p>
+            </div>
+          </div>
+        `;
+        document.getElementById("copyVerseBtn").addEventListener("click", () => {
+          copyTextToClipboard(`Vigyan Bhairava Tantra (Verse ${d.verseNumber}) — ${d.title}\n\n${d.sanskrit}\n${d.transliteration}\n\n"${d.translation}"`);
+        });
+      }
+
+      else if (tabName === "context") {
+        container.innerHTML = `
+          <div class="surface-card rounded-2xl p-6 sm:p-8 space-y-6 animate-fade-in">
+            <div>
+              <span class="text-xs uppercase tracking-[0.2em] text-gold font-medium">Classical Commentary</span>
+              <p class="text-sm sm:text-base leading-relaxed mt-3">${d.traditionalContext}</p>
+            </div>
+
+            <div class="pt-5 border-t" style="border-color: var(--border-color);">
+              <h4 class="text-xs uppercase tracking-widest text-mut mb-3">Key Sanskrit Terms (Click to inspect)</h4>
+              <div class="flex flex-wrap gap-2 mb-4" id="verseGlossaryChips">
+                ${d.glossaryTerms.map((term, i) => `
+                  <button data-term="${term}" class="glossary-chip px-3.5 py-1.5 rounded-xl text-xs font-medium transition surface-elevated hover:border-gold ${i === 0 ? 'border-gold text-gold' : 'text-sec'}">
+                    ${term}
+                  </button>
+                `).join("")}
+              </div>
+              <div id="inlineGlossaryDef" class="p-4 rounded-xl bg-gold-soft border" style="border-color: rgba(212,163,89,0.3);">
+                <p class="text-xs uppercase tracking-wider text-gold font-semibold mb-1">${d.glossaryTerms[0]}</p>
+                <p class="text-sm leading-relaxed">${VBT_DATA.glossary[d.glossaryTerms[0]] || ""}</p>
+              </div>
+            </div>
+          </div>
+        `;
+        container.querySelectorAll(".glossary-chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            const term = chip.dataset.term;
+            container.querySelectorAll(".glossary-chip").forEach(c => {
+              c.classList.remove("border-gold", "text-gold");
+              c.classList.add("text-sec");
+            });
+            chip.classList.add("border-gold", "text-gold");
+            chip.classList.remove("text-sec");
+            document.getElementById("inlineGlossaryDef").innerHTML = `
+              <p class="text-xs uppercase tracking-wider text-gold font-semibold mb-1">${term}</p>
+              <p class="text-sm leading-relaxed">${VBT_DATA.glossary[term] || ""}</p>
+            `;
+          });
+        });
+      }
+
+      else if (tabName === "practice") {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-fade-in">
+            <!-- Practical Steps -->
+            <div class="lg:col-span-5 surface-card rounded-2xl p-6 space-y-4">
+              <span class="text-xs uppercase tracking-[0.2em] text-gold font-medium">Step-by-Step Protocol</span>
+              <ol class="space-y-4 mt-2">
+                ${d.practicalSteps.map((step, idx) => `
+                  <li class="flex gap-3.5">
+                    <span class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-xs font-semibold bg-gold-soft text-gold">${idx + 1}</span>
+                    <p class="text-sm leading-relaxed">${step}</p>
+                  </li>
+                `).join("")}
+              </ol>
+            </div>
+
+            <!-- Interactive Micro-Lab -->
+            <div class="lg:col-span-7 surface-card rounded-2xl p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                  <span class="text-xs uppercase tracking-[0.2em] text-teal font-medium">Interactive Micro-Lab</span>
+                  <h4 class="font-display text-2xl font-semibold">${formatToolName(d.interactiveTool)}</h4>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] bg-teal-soft text-teal font-medium">Browser-Native</span>
+              </div>
+              <div id="microLabMount" class="flex-1 flex flex-col justify-center"></div>
+            </div>
+          </div>
+        `;
+        mountMicroLab(d, document.getElementById("microLabMount"));
+      }
+
+      else if (tabName === "science") {
+        container.innerHTML = `
+          <div class="surface-card rounded-2xl p-6 sm:p-8 space-y-6 animate-fade-in">
+            <div>
+              <span class="text-xs uppercase tracking-[0.2em] text-teal font-medium">Proposed Neurocognitive Mechanisms</span>
+              <div class="flex flex-wrap gap-2 mt-3">
+                ${d.scienceLens.mechanisms.map(m => `
+                  <span class="px-3 py-1.5 rounded-xl text-xs font-medium bg-teal-soft text-teal border" style="border-color: rgba(78,205,196,0.3);">${m}</span>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Empirical Alignment -->
+              <div class="p-5 rounded-2xl border" style="background-color: var(--accent-teal-soft); border-color: rgba(78,205,196,0.32);">
+                <div class="flex items-center gap-2 mb-2">
+                  <svg class="w-4 h-4 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <h4 class="text-xs uppercase tracking-widest font-semibold text-teal">Empirical Alignment</h4>
+                </div>
+                <p class="text-sm leading-relaxed">${d.scienceLens.alignment}</p>
+              </div>
+
+              <!-- Framework Divergence -->
+              <div class="p-5 rounded-2xl border" style="background-color: var(--accent-violet-soft); border-color: rgba(167,139,250,0.32);">
+                <div class="flex items-center gap-2 mb-2">
+                  <svg class="w-4 h-4 text-violet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  <h4 class="text-xs uppercase tracking-widest font-semibold text-violet">Framework Divergence</h4>
+                </div>
+                <p class="text-sm leading-relaxed">${d.scienceLens.divergence}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /* ========================================================================
+       8. INTERACTIVE MICRO-LABS (8 Specialized Browser-Native Tools)
+       ======================================================================== */
+    function mountMicroLab(verse, mount) {
+      const tool = verse.interactiveTool;
+
+      // 1. BREATH PACER (Spontaneous Haṁsa Breath)
+      if (tool === "breath-pacer") {
+        let running = false;
+        let bpm = 15; // 15 breaths/min = 21,600/day
+        let phase = "inhale"; // inhale = Ha, exhale = Sa
+        let breathCount = 0;
+        let soundOn = true;
+        let timerId = null;
+
+        mount.innerHTML = `
+          <div class="flex flex-col items-center space-y-5">
+            <div class="relative w-48 h-48 flex items-center justify-center">
+              <div id="breathCircle" class="w-24 h-24 rounded-full flex items-center justify-center transition-all ease-in-out"
+                style="background: radial-gradient(circle, rgba(212,163,89,0.45), rgba(78,205,196,0.12)); border: 1.5px solid var(--accent-gold); box-shadow: 0 0 35px rgba(212,163,89,0.22);">
+                <span id="breathSyllable" class="font-display text-3xl font-semibold text-gold">Haṁsa</span>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <p id="breathPhaseLabel" class="text-xs uppercase tracking-widest text-teal">Ready • 15 breaths/min (21,600/day)</p>
+              <p class="text-xs text-sec mt-1">Completed Cycles: <strong id="breathCountDisplay" class="text-gold">0</strong></p>
+            </div>
+
+            <div class="w-full max-w-xs space-y-2">
+              <div class="flex justify-between text-xs text-sec">
+                <span>Natural Pace</span>
+                <span id="bpmLabel">15 breaths/min (4.0s cycle)</span>
+              </div>
+              <input id="bpmSlider" type="range" min="6" max="18" value="15" class="w-full cursor-pointer" />
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button id="breathStartBtn" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gold-soft text-gold border border-gold/40 hover:opacity-90 transition">
+                Start Haṁsa Pacer
+              </button>
+              <button id="breathSoundBtn" class="px-3.5 py-2.5 rounded-xl text-xs font-medium surface-elevated text-sec hover:border-gold transition">
+                Chime: On
+              </button>
+            </div>
+          </div>
+        `;
+
+        const circle = mount.querySelector("#breathCircle");
+        const syllable = mount.querySelector("#breathSyllable");
+        const phaseLabel = mount.querySelector("#breathPhaseLabel");
+        const countEl = mount.querySelector("#breathCountDisplay");
+        const bpmSlider = mount.querySelector("#bpmSlider");
+        const bpmLabel = mount.querySelector("#bpmLabel");
+        const startBtn = mount.querySelector("#breathStartBtn");
+        const soundBtn = mount.querySelector("#breathSoundBtn");
+
+        function stepBreath() {
+          if (!running) return;
+          const halfMs = (60 / bpm / 2) * 1000;
+          circle.style.transitionDuration = `${halfMs}ms`;
+
+          if (phase === "inhale") {
+            circle.style.transform = "scale(1.65)";
+            syllable.textContent = "Ha";
+            phaseLabel.textContent = "Inhale softly — 'Ha'";
+            if (soundOn) AudioEngine.playSoftTone(320, 0.7, 0.05);
+            phase = "exhale";
+          } else {
+            circle.style.transform = "scale(0.85)";
+            syllable.textContent = "Sa";
+            phaseLabel.textContent = "Exhale naturally — 'Sa'";
+            if (soundOn) AudioEngine.playSoftTone(240, 0.7, 0.05);
+            breathCount++;
+            countEl.textContent = breathCount;
+            phase = "inhale";
+          }
+          timerId = setTimeout(stepBreath, halfMs);
+        }
+
+        bpmSlider.addEventListener("input", () => {
+          bpm = Number(bpmSlider.value);
+          const cycleSec = (60 / bpm).toFixed(1);
+          const perDay = (bpm * 60 * 24).toLocaleString();
+          bpmLabel.textContent = `${bpm} breaths/min (${cycleSec}s • ${perDay}/day)`;
+        });
+
+        soundBtn.addEventListener("click", () => {
+          soundOn = !soundOn;
+          soundBtn.textContent = `Chime: ${soundOn ? "On" : "Off"}`;
+        });
+
+        startBtn.addEventListener("click", () => {
+          running = !running;
+          if (running) {
+            startBtn.textContent = "Pause";
+            phase = "inhale";
+            stepBreath();
+          } else {
+            clearTimeout(timerId);
+            startBtn.textContent = "Resume";
+            circle.style.transform = "scale(1)";
+            phaseLabel.textContent = "Paused";
+          }
+        });
+
+        state.activeCleanup = () => {
+          running = false;
+          clearTimeout(timerId);
+        };
+      }
+
+      // 2. VOID GAZE CANVAS (Gazing into the Empty Jar)
+      else if (tool === "void-gaze-canvas") {
+        let wallOpacity = 0.85;
+        let secondsLeft = 180;
+        let intervalId = null;
+        let running = false;
+
+        mount.innerHTML = `
+          <div class="flex flex-col items-center space-y-4">
+            <div class="w-full max-w-sm h-56 rounded-2xl flex items-center justify-center relative overflow-hidden" style="background: #06070a; border: 1px solid var(--border-color);">
+              <svg viewBox="0 0 220 180" class="w-56 h-48">
+                <!-- Empty Vessel Outline -->
+                <path id="jarWalls" d="M75 35 C75 25, 145 25, 145 35 L155 52 C175 75, 175 135, 145 155 L75 155 C45 135, 45 75, 65 52 Z"
+                  fill="none" stroke="#d4a359" stroke-width="2" stroke-opacity="${wallOpacity}" style="transition: stroke-opacity 0.5s ease;" />
+                <ellipse id="jarRim" cx="110" cy="35" rx="35" ry="7" fill="none" stroke="#d4a359" stroke-width="1.5" stroke-opacity="${wallOpacity}" style="transition: stroke-opacity 0.5s ease;" />
+                <!-- Subtle center void glow -->
+                <circle cx="110" cy="100" r="2.5" fill="#4ecdc4" fill-opacity="0.35" />
+              </svg>
+              <span class="absolute bottom-2.5 right-3 text-[11px] font-mono text-white/40" id="voidTimerDisplay">03:00</span>
+            </div>
+
+            <div class="w-full max-w-sm space-y-2">
+              <div class="flex justify-between text-xs text-sec">
+                <span>Vessel Walls</span>
+                <span id="wallOpacityLabel">85% visible</span>
+              </div>
+              <input id="wallSlider" type="range" min="0" max="100" value="85" class="w-full cursor-pointer" />
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button id="dissolveWallsBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gold-soft text-gold border border-gold/40 hover:opacity-90 transition">
+                Dissolve Walls
+              </button>
+              <button id="voidTimerBtn" class="px-4 py-2 rounded-xl text-xs font-medium surface-elevated hover:border-gold transition">
+                Start 3m Quiet Timer
+              </button>
+            </div>
+          </div>
+        `;
+
+        const walls = mount.querySelector("#jarWalls");
+        const rim = mount.querySelector("#jarRim");
+        const slider = mount.querySelector("#wallSlider");
+        const label = mount.querySelector("#wallOpacityLabel");
+        const timerDisplay = mount.querySelector("#voidTimerDisplay");
+        const timerBtn = mount.querySelector("#voidTimerBtn");
+
+        function setOpacity(val) {
+          wallOpacity = val / 100;
+          walls.setAttribute("stroke-opacity", wallOpacity);
+          rim.setAttribute("stroke-opacity", wallOpacity);
+          slider.value = val;
+          label.textContent = val === 0 ? "Boundless Void (0%)" : `${val}% visible`;
+        }
+
+        slider.addEventListener("input", () => setOpacity(Number(slider.value)));
+
+        mount.querySelector("#dissolveWallsBtn").addEventListener("click", () => {
+          setOpacity(wallOpacity > 0.05 ? 0 : 85);
+        });
+
+        timerBtn.addEventListener("click", () => {
+          running = !running;
+          if (running) {
+            AudioEngine.playBell(396, 2.5, 0.1);
+            timerBtn.textContent = "Pause Timer";
+            intervalId = setInterval(() => {
+              secondsLeft--;
+              timerDisplay.textContent = formatMMSS(secondsLeft);
+              if (secondsLeft <= 0) {
+                clearInterval(intervalId);
+                running = false;
+                timerBtn.textContent = "Restart 3m Timer";
+                secondsLeft = 180;
+                AudioEngine.playBell(396, 3.5, 0.12);
+              }
+            }, 1000);
+          } else {
+            clearInterval(intervalId);
+            timerBtn.textContent = "Resume Timer";
+          }
+        });
+
+        state.activeCleanup = () => clearInterval(intervalId);
+      }
+
+      // 3. GAZE & NĀDA LAB (Unblinking Gaze & Impactless Sound)
+      else if (tool === "gaze-and-nada-lab") {
+        let droneCtrl = null;
+        let isPlaying = false;
+
+        mount.innerHTML = `
+          <div class="flex flex-col items-center space-y-4">
+            <!-- Bhairavī Mudrā Focal Canvas -->
+            <div class="w-full max-w-sm h-44 rounded-2xl flex flex-col items-center justify-center relative" style="background: #07080c; border: 1px solid var(--border-color);">
+              <div class="w-3 h-3 rounded-full" style="background: rgba(212,163,89,0.55); box-shadow: 0 0 18px rgba(212,163,89,0.35);"></div>
+              <p class="text-[11px] text-white/30 mt-5">Rest open eyes softly here • Turn attention inward</p>
+            </div>
+
+            <!-- Controls -->
+            <div class="w-full max-w-sm grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-[11px] text-sec mb-1">
+                  <span>Drone Pitch</span>
+                  <span id="nadaFreqLabel">136 Hz</span>
+                </div>
+                <input id="nadaFreqSlider" type="range" min="108" max="216" value="136" class="w-full cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] text-sec mb-1">
+                  <span>Volume</span>
+                  <span id="nadaVolLabel">35%</span>
+                </div>
+                <input id="nadaVolSlider" type="range" min="5" max="100" value="35" class="w-full cursor-pointer" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button id="nadaToggleBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gold-soft text-gold border border-gold/40 hover:opacity-90 transition">
+                Start Subtle Drone
+              </button>
+              <button id="nadaFadeBtn" class="px-4 py-2 rounded-xl text-xs font-medium surface-elevated text-teal hover:border-gold transition disabled:opacity-40" disabled>
+                Fade to Silence (15s)
+              </button>
+            </div>
+          </div>
+        `;
+
+        const freqSlider = mount.querySelector("#nadaFreqSlider");
+        const volSlider = mount.querySelector("#nadaVolSlider");
+        const toggleBtn = mount.querySelector("#nadaToggleBtn");
+        const fadeBtn = mount.querySelector("#nadaFadeBtn");
+
+        freqSlider.addEventListener("input", () => {
+          const f = Number(freqSlider.value);
+          mount.querySelector("#nadaFreqLabel").textContent = `${f} Hz`;
+          if (droneCtrl) droneCtrl.setFreq(f);
+        });
+
+        volSlider.addEventListener("input", () => {
+          const v = Number(volSlider.value);
+          mount.querySelector("#nadaVolLabel").textContent = `${v}%`;
+          if (droneCtrl) droneCtrl.setVolume((v / 100) * 0.16);
+        });
+
+        toggleBtn.addEventListener("click", () => {
+          if (!isPlaying) {
+            const f = Number(freqSlider.value);
+            const v = (Number(volSlider.value) / 100) * 0.16;
+            droneCtrl = AudioEngine.startDrone(f, v);
+            isPlaying = true;
+            toggleBtn.textContent = "Stop Drone";
+            fadeBtn.disabled = false;
+          } else {
+            AudioEngine.stopAll();
+            droneCtrl = null;
+            isPlaying = false;
+            toggleBtn.textContent = "Start Subtle Drone";
+            fadeBtn.disabled = true;
+          }
+        });
+
+        fadeBtn.addEventListener("click", () => {
+          if (!droneCtrl) return;
+          fadeBtn.disabled = true;
+          fadeBtn.textContent = "Fading into silence...";
+          droneCtrl.fadeToSilence(15, () => {
+            isPlaying = false;
+            droneCtrl = null;
+            toggleBtn.textContent = "Start Subtle Drone";
+            fadeBtn.textContent = "Fade to Silence (15s)";
+            showToast("Listen into the silence");
+          });
+        });
+
+        state.activeCleanup = () => {
+          AudioEngine.stopAll();
+          droneCtrl = null;
+        };
+      }
+
+      // 4. BODY SCAN TIMER (Dissolving Mind in Dvādaśānta)
+      else if (tool === "body-scan-timer") {
+        let running = false;
+        let intervalId = null;
+        let totalSecs = 300; // 5 min default
+        let elapsed = 0;
+
+        const stages = [
+          { name: "Stage 1: Whole-Body Interoception", pct: 0.35, glowY: "70%" },
+          { name: "Stage 2: Gather Awareness to Forehead", pct: 0.65, glowY: "38%" },
+          { name: "Stage 3: Dissolve at Crown (Dvādaśānta)", pct: 1.0, glowY: "12%" }
+        ];
+
+        mount.innerHTML = `
+          <div class="flex flex-col items-center space-y-4">
+            <div class="w-36 h-48 rounded-2xl relative overflow-hidden flex items-center justify-center" style="background: #080a10; border: 1px solid var(--border-color);">
+              <!-- Subtle vertical axis -->
+              <div class="w-0.5 h-36 bg-white/10 rounded-full"></div>
+              <!-- Rising luminous focal point -->
+              <div id="crownGlow" class="w-10 h-10 rounded-full absolute transition-all duration-1000"
+                style="top: 70%; background: radial-gradient(circle, rgba(212,163,89,0.75), transparent 70%);"></div>
+              <span class="absolute top-2 text-[10px] text-gold/70 uppercase tracking-widest">Crown</span>
+            </div>
+
+            <div class="text-center">
+              <p id="scanStageLabel" class="text-xs font-medium text-gold">Stage 1: Whole-Body Interoception</p>
+              <p id="scanTimeDisplay" class="font-mono text-2xl font-semibold mt-1">05:00</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button data-min="5" class="scan-dur-btn px-3 py-1 rounded-lg text-xs surface-elevated border-gold text-gold">5m</button>
+              <button data-min="10" class="scan-dur-btn px-3 py-1 rounded-lg text-xs surface-elevated text-sec">10m</button>
+              <button data-min="15" class="scan-dur-btn px-3 py-1 rounded-lg text-xs surface-elevated text-sec">15m</button>
+            </div>
+
+            <button id="scanStartBtn" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gold-soft text-gold border border-gold/40 hover:opacity-90 transition">
+              Begin Guided Scan
+            </button>
+          </div>
+        `;
+
+        const glow = mount.querySelector("#crownGlow");
+        const stageLabel = mount.querySelector("#scanStageLabel");
+        const timeDisplay = mount.querySelector("#scanTimeDisplay");
+        const startBtn = mount.querySelector("#scanStartBtn");
+
+        mount.querySelectorAll(".scan-dur-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (running) return;
+            totalSecs = Number(btn.dataset.min) * 60;
+            elapsed = 0;
+            timeDisplay.textContent = formatMMSS(totalSecs);
+            mount.querySelectorAll(".scan-dur-btn").forEach(b => b.classList.remove("border-gold", "text-gold"));
+            btn.classList.add("border-gold", "text-gold");
+          });
+        });
+
+        let lastStageIdx = 0;
+        startBtn.addEventListener("click", () => {
+          running = !running;
+          if (running) {
+            AudioEngine.playBell(396, 2.5, 0.11);
+            startBtn.textContent = "Pause";
+            intervalId = setInterval(() => {
+              elapsed++;
+              const rem = totalSecs - elapsed;
+              timeDisplay.textContent = formatMMSS(rem);
+              const progress = elapsed / totalSecs;
+              const stageIdx = progress < 0.35 ? 0 : progress < 0.65 ? 1 : 2;
+              if (stageIdx !== lastStageIdx) {
+                lastStageIdx = stageIdx;
+                AudioEngine.playSoftTone(432 + stageIdx * 54, 1.5, 0.08);
+              }
+              stageLabel.textContent = stages[stageIdx].name;
+              glow.style.top = stages[stageIdx].glowY;
+
+              if (rem <= 0) {
+                clearInterval(intervalId);
+                running = false;
+                elapsed = 0;
+                startBtn.textContent = "Restart Scan";
+                AudioEngine.playBell(396, 3.5, 0.14);
+              }
+            }, 1000);
+          } else {
+            clearInterval(intervalId);
+            startBtn.textContent = "Resume";
+          }
+        });
+
+        state.activeCleanup = () => clearInterval(intervalId);
+      }
+
+      // 5. SLEEP THRESHOLD DIMMER (Verse 75)
+      else if (tool === "sleep-threshold-dimmer") {
+        let minutes = 5;
+        let intervalId = null;
+
+        mount.innerHTML = `
+          <div class="flex flex-col items-center space-y-4 text-center">
+            <div class="w-full max-w-sm p-6 rounded-2xl" style="background: linear-gradient(180deg, rgba(212,163,89,0.18), #070504); border: 1px solid rgba(212,163,89,0.25);">
+              <p class="font-display text-xl text-gold mb-1">Warm Amber-to-Black Dimmer</p>
+              <p class="text-xs text-sec">Gradually darkens your screen over the chosen duration so you can watch the lucid waking-to-sleep threshold without blue light.</p>
+            </div>
+
+            <div class="w-full max-w-xs space-y-1.5">
+              <div class="flex justify-between text-xs text-sec">
+                <span>Fade Duration</span>
+                <span id="sleepMinLabel">5 minutes</span>
+              </div>
+              <input id="sleepMinSlider" type="range" min="2" max="15" value="5" class="w-full cursor-pointer" />
+            </div>
+
+            <button id="launchDimmerBtn" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gold-soft text-gold border border-gold/40 hover:opacity-90 transition">
+              Enter Bedtime Dimmer Mode
+            </button>
+          </div>
+        `;
+
+        const slider = mount.querySelector("#sleepMinSlider");
+        slider.addEventListener("input", () => {
+          minutes = Number(slider.value);
+          mount.querySelector("#sleepMinLabel").textContent = `${minutes} minutes`;
+        });
+
+        mount.querySelector("#launchDimmerBtn").addEventListener("click", () => {
+          const overlay = document.getElementById("ambientOverlay");
+          const content = document.getElementById("ambientOverlayContent");
+          overlay.classList.remove("hidden");
+          overlay.classList.add("flex");
+          overlay.style.backgroundColor = "#1f1409";
+
+          let total = minutes * 60;
+          let left = total;
+          AudioEngine.playBell(256, 3.0, 0.08);
+
+          content.innerHTML = `
+            <p class="font-display text-2xl text-amber-200/80 mb-2">The Threshold Before Sleep</p>
+            <p class="text-xs text-amber-100/50 mb-6">Notice external sounds receding while awareness remains quietly lucid.</p>
+            <div id="dimmerCountdown" class="font-mono text-3xl text-amber-200/70">${formatMMSS(left)}</div>
+          `;
+
+          intervalId = setInterval(() => {
+            left--;
+            const ratio = Math.max(0, left / total);
+            const r = Math.round(31 * ratio);
+            const g = Math.round(20 * ratio);
+            const b = Math.round(9 * ratio);
+            overlay.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+            const cd = document.getElementById("dimmerCountdown");
+            if (cd) cd.textContent = formatMMSS(left);
+            if (left <= 0) {
+              clearInterval(intervalId);
+              AudioEngine.playSoftTone(192, 2.5, 0.04);
+            }
+          }, 1000);
+        });
+
+        state.activeCleanup = () => clearInterval(intervalId);
+      }
+
+      // 6. EXPANSE VISUAL (Self as Unlimited Sky — Verse 92)
+      else if (tool === "expanse-visual") {
+        let intervalId = null;
+
+        mount.innerHTML = `
+          <div class="flex flex-col items-center space-y-4">
+            <div class="w-full max-w-sm h-52 rounded-2xl relative overflow-hidden flex items-center justify-center" style="background: radial-gradient(circle at center, #11182c 0%, #060811 100%); border: 1px solid var(--border-color);">
+              <div class="w-24 h-24 rounded-full border border-teal-300/30 absolute expanse-ring"></div>
+              <div class="w-24 h-24 rounded-full border border-amber-300/25 absolute expanse-ring expanse-ring-2"></div>
+              <div class="w-24 h-24 rounded-full border border-indigo-300/25 absolute expanse-ring expanse-ring-3"></div>
+              <span class="font-display text-lg text-white/60 tracking-widest">VYOMAN</span>
+            </div>
+
+            <button id="expanseFullscreenBtn" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-teal-soft text-teal border border-teal-400/40 hover:opacity-90 transition">
+              Open Distraction-Free Sky Mode
+            </button>
+          </div>
+        `;
+
+        mount.querySelector("#expanseFullscreenBtn").addEventListener("click", () => {
+          const overlay = document.getElementById("ambientOverlay");
+          const content = document.getElementById("ambientOverlayContent");
+          overlay.classList.remove("hidden");
+          overlay.classList.add("flex");
+          overlay.style.background = "radial-gradient(circle at center, #11182c 0%, #05070e 100%)";
+
+          let elapsed = 0;
+          AudioEngine.playBell(396, 3.0, 0.09);
+
+          content.innerHTML = `
+            <div class="relative w-64 h-64 flex items-center justify-center mb-6">
+              <div class="w-28 h-28 rounded-full border border-teal-300/30 absolute expanse-ring"></div>
+              <div class="w-28 h-28 rounded-full border border-amber-300/20 absolute expanse-ring expanse-ring-2"></div>
+              <div class="w-28 h-28 rounded-full border border-indigo-300/25 absolute expanse-ring expanse-ring-3"></div>
+              <span class="font-display text-2xl text-white/70 tracking-[0.25em]">SKY</span>
+            </div>
+            <p class="text-xs text-white/45 mb-2">Dissolve all directional boundaries</p>
+            <div id="expanseTimer" class="font-mono text-lg text-white/50">00:00</div>
+          `;
+
+          intervalId = setInterval(() => {
+            elapsed++;
+            const el = document.getElementById("expanseTimer");
+            if (el) el.textContent = formatMMSS(elapsed);
+          }, 1000);
+        });
+
+        state.activeCleanup = () => clearInterval(intervalId);
+      }
+
+      // 7. SENSORY AWARENESS BELL (Consciousness Through the Senses — Verse 117)
+      else if (tool === "sensory-awareness-bell") {
+        const cues = [
+          { sense: "Sound", prompt: "Hear the ambient sound as pure awareness appearing." },
+          { sense: "Touch", prompt: "Feel the weight of your hands without labeling 'body'." },
+          { sense: "Sight", prompt: "Notice light and color as consciousness itself." },
+          { sense: "Raw Awareness", prompt: "Let sensation and knowing merge into one field." }
+        ];
+        let intervalSec = 30;
+        let running = false;
+        let cueIdx = 0;
+        let countdown = 30;
+        let timerId = null;
+
+        mount.innerHTML = `
+          <div class="flex flex-col items-center space-y-4 text-center">
+            <div class="w-full max-w-sm p-6 rounded-2xl surface-elevated">
+              <p id="sensoryCueTitle" class="font-display text-2xl text-gold mb-1">Sound</p>
+              <p id="sensoryCuePrompt" class="text-xs text-sec leading-relaxed">${cues[0].prompt}</p>
+              <p id="sensoryCountdown" class="font-mono text-lg text-teal mt-3">Next bell: 00:30</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-mut">Interval:</span>
+              <button data-sec="30" class="bell-int-btn px-3 py-1 rounded-lg text-xs surface-elevated border-gold text-gold">30s</button>
+              <button data-sec="60" class="bell-int-btn px-3 py-1 rounded-lg text-xs surface-elevated text-sec">60s</button>
+              <button data-sec="90" class="bell-int-btn px-3 py-1 rounded-lg text-xs surface-elevated text-sec">90s</button>
+            </div>
+
+            <button id="bellToggleBtn" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gold-soft text-gold border border-gold/40 hover:opacity-90 transition">
+              Start Sensory Bell
+            </button>
+          </div>
+        `;
+
+        const titleEl = mount.querySelector("#sensoryCueTitle");
+        const promptEl = mount.querySelector("#sensoryCuePrompt");
+        const cdEl = mount.querySelector("#sensoryCountdown");
+        const toggleBtn = mount.querySelector("#bellToggleBtn");
+
+        mount.querySelectorAll(".bell-int-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            intervalSec = Number(btn.dataset.sec);
+            countdown = intervalSec;
+            cdEl.textContent = `Next bell: ${formatMMSS(countdown)}`;
+            mount.querySelectorAll(".bell-int-btn").forEach(b => b.classList.remove("border-gold", "text-gold"));
+            btn.classList.add("border-gold", "text-gold");
+          });
+        });
+
+        toggleBtn.addEventListener("click", () => {
+          running = !running;
+          if (running) {
+            AudioEngine.playBell(432, 3.0, 0.12);
+            toggleBtn.textContent = "Pause Bell";
+            timerId = setInterval(() => {
+              countdown--;
+              if (countdown <= 0) {
+                cueIdx = (cueIdx + 1) % cues.length;
+                titleEl.textContent = cues[cueIdx].sense;
+                promptEl.textContent = cues[cueIdx].prompt;
+                AudioEngine.playBell(432, 3.0, 0.12);
+                countdown = intervalSec;
+              }
+              cdEl.textContent = `Next bell: ${formatMMSS(countdown)}`;
+            }, 1000);
+          } else {
+            clearInterval(timerId);
+            toggleBtn.textContent = "Resume Bell";
+          }
+        });
+
+        state.activeCleanup = () => clearInterval(timerId);
+      }
+
+      // 8. STILLNESS TIMER (Verses 70, 74, 129)
+      else {
+        let minutes = verse.duration.minMinutes || 5;
+        let secondsLeft = minutes * 60;
+        let running = false;
+        let intervalId = null;
+        let hookCount = 0;
+
+        mount.innerHTML = `
+          <div class="flex flex-col items-center space-y-4 text-center">
+            <div class="w-44 h-44 rounded-full flex flex-col items-center justify-center surface-elevated" style="border: 1.5px solid rgba(212,163,89,0.4);">
+              <span id="stillnessDisplay" class="font-mono text-3xl font-semibold text-gold">${formatMMSS(secondsLeft)}</span>
+              <span class="text-[11px] text-mut mt-1">Stillness Timer</span>
+            </div>
+
+            <div class="w-full max-w-xs space-y-1">
+              <div class="flex justify-between text-xs text-sec">
+                <span>Session Length</span>
+                <span id="stillnessMinLabel">${minutes} min</span>
+              </div>
+              <input id="stillnessSlider" type="range" min="1" max="15" value="${minutes}" class="w-full cursor-pointer" />
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button id="stillnessStartBtn" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-gold-soft text-gold border border-gold/40 hover:opacity-90 transition">
+                Start Session
+              </button>
+              <button id="mindHookBtn" class="px-4 py-2.5 rounded-xl text-xs font-medium surface-elevated text-teal hover:border-gold transition">
+                Tap When Mind Hooks (<span id="hookCountEl">0</span>)
+              </button>
+            </div>
+          </div>
+        `;
+
+        const display = mount.querySelector("#stillnessDisplay");
+        const slider = mount.querySelector("#stillnessSlider");
+        const startBtn = mount.querySelector("#stillnessStartBtn");
+
+        slider.addEventListener("input", () => {
+          if (running) return;
+          minutes = Number(slider.value);
+          secondsLeft = minutes * 60;
+          mount.querySelector("#stillnessMinLabel").textContent = `${minutes} min`;
+          display.textContent = formatMMSS(secondsLeft);
+        });
+
+        mount.querySelector("#mindHookBtn").addEventListener("click", () => {
+          hookCount++;
+          mount.querySelector("#hookCountEl").textContent = hookCount;
+        });
+
+        startBtn.addEventListener("click", () => {
+          running = !running;
+          if (running) {
+            AudioEngine.playBell(396, 3.0, 0.12);
+            startBtn.textContent = "Pause";
+            intervalId = setInterval(() => {
+              secondsLeft--;
+              display.textContent = formatMMSS(secondsLeft);
+              if (secondsLeft <= 0) {
+                clearInterval(intervalId);
+                running = false;
+                secondsLeft = minutes * 60;
+                startBtn.textContent = "Restart Session";
+                AudioEngine.playBell(396, 3.8, 0.14);
+                showToast("Session complete");
+              }
+            }, 1000);
+          } else {
+            clearInterval(intervalId);
+            startBtn.textContent = "Resume";
+          }
+        });
+
+        state.activeCleanup = () => clearInterval(intervalId);
+      }
+    }
+
+    /* ========================================================================
+       9. PRACTICE JOURNAL (localStorage + JSON Export)
+       ======================================================================== */
+    function renderJournalEntries(verseId) {
+      const list = document.getElementById("journalEntriesList");
+      const entries = state.journal[verseId] || [];
+
+      if (entries.length === 0) {
+        list.innerHTML = `<p class="text-xs text-mut italic">No observations logged for this Dhāraṇā yet.</p>`;
+        return;
+      }
+
+      list.innerHTML = entries.map(entry => `
+        <div class="p-3.5 rounded-xl surface-elevated flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] text-gold mb-1">${new Date(entry.timestamp).toLocaleString()}</p>
+            <p class="text-sm leading-relaxed whitespace-pre-wrap">${escapeHTML(entry.text)}</p>
+          </div>
+          <button data-delete-entry="${entry.id}" class="text-mut hover:text-rose-400 transition p-1" title="Delete entry">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          </button>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-delete-entry]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const entryId = btn.dataset.deleteEntry;
+          state.journal[verseId] = (state.journal[verseId] || []).filter(e => e.id !== entryId);
+          saveJSON(STORAGE_KEYS.JOURNAL, state.journal);
+          renderJournalEntries(verseId);
+          showToast("Entry deleted");
+        });
+      });
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function exportJournalJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: "VBT Lab — Vigyan Bhairava Tantra Explorer",
+        bookmarks: state.bookmarks,
+        journal: state.journal
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vbt-lab-journal-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Practice journal exported");
+    }
+
+    /* ========================================================================
+       10. GLOSSARY MODAL
+       ======================================================================== */
+    function renderGlossaryModal() {
+      const list = document.getElementById("glossaryModalList");
+      list.innerHTML = Object.entries(VBT_DATA.glossary).map(([term, def]) => `
+        <div class="p-4 rounded-xl surface-elevated">
+          <h4 class="text-sm font-semibold text-gold mb-1">${term}</h4>
+          <p class="text-xs sm:text-sm text-sec leading-relaxed">${def}</p>
+        </div>
+      `).join("");
+    }
+
+    /* ========================================================================
+       11. EVENT LISTENERS & BOOTSTRAP
+       ======================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      renderGlossaryModal();
+      renderExplorer();
+
+      // Theme toggle
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+      // Home brand click
+      document.getElementById("brandHomeBtn").addEventListener("click", closeVerseDetail);
+
+      // Search & Selects
+      document.getElementById("searchInput").addEventListener("input", e => {
+        state.search = e.target.value;
+        renderExplorer();
+      });
+      document.getElementById("anchorSelect").addEventListener("change", e => {
+        state.anchor = e.target.value;
+        renderExplorer();
+      });
+      document.getElementById("durationSelect").addEventListener("change", e => {
+        state.duration = e.target.value;
+        renderExplorer();
+      });
+
+      // Upāya pills
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.upaya = btn.dataset.upaya;
+          renderExplorer();
+        });
+      });
+
+      // Difficulty pills
+      document.querySelectorAll(".diff-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.difficulty = btn.dataset.diff;
+          renderExplorer();
+        });
+      });
+
+      // Header Saved toggle
+      document.getElementById("headerSavedBtn").addEventListener("click", () => {
+        if (state.activeVerseId) closeVerseDetail();
+        state.bookmarkedOnly = !state.bookmarkedOnly;
+        renderExplorer();
+      });
+
+      // Reset filters
+      const resetAll = () => {
+        state.search = "";
+        state.upaya = "All";
+        state.anchor = "All";
+        state.difficulty = "All";
+        state.duration = "All";
+        state.bookmarkedOnly = false;
+        document.getElementById("searchInput").value = "";
+        document.getElementById("anchorSelect").value = "All";
+        document.getElementById("durationSelect").value = "All";
+        renderExplorer();
+      };
+      document.getElementById("resetFiltersBtn").addEventListener("click", resetAll);
+      document.getElementById("emptyResetBtn").addEventListener("click", resetAll);
+
+      // Detail navigation & tabs
+      document.getElementById("backToExplorerBtn").addEventListener("click", closeVerseDetail);
+      document.getElementById("detailBookmarkBtn").addEventListener("click", () => {
+        if (state.activeVerseId) toggleBookmark(state.activeVerseId);
+      });
+      document.querySelectorAll(".decoder-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const verse = VBT_DATA.dharanas.find(d => d.id === state.activeVerseId);
+          if (verse) renderDecoderTab(verse, btn.dataset.tab);
+        });
+      });
+
+      // Journal form
+      document.getElementById("journalForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const input = document.getElementById("journalInput");
+        const text = input.value.trim();
+        if (!text || !state.activeVerseId) return;
+        if (!state.journal[state.activeVerseId]) state.journal[state.activeVerseId] = [];
+        state.journal[state.activeVerseId].unshift({
+          id: String(Date.now()),
+          timestamp: new Date().toISOString(),
+          text
+        });
+        saveJSON(STORAGE_KEYS.JOURNAL, state.journal);
+        input.value = "";
+        renderJournalEntries(state.activeVerseId);
+        showToast("Observation saved");
+      });
+
+      // Export Journal buttons
+      document.getElementById("exportJournalHeaderBtn").addEventListener("click", exportJournalJSON);
+      document.getElementById("exportJournalDetailBtn").addEventListener("click", exportJournalJSON);
+
+      // Glossary Modal
+      const glossaryModal = document.getElementById("glossaryModal");
+      document.getElementById("openGlossaryBtn").addEventListener("click", () => {
+        glossaryModal.classList.remove("hidden");
+        glossaryModal.classList.add("flex");
+      });
+      document.getElementById("closeGlossaryBtn").addEventListener("click", () => {
+        glossaryModal.classList.add("hidden");
+        glossaryModal.classList.remove("flex");
+      });
+      glossaryModal.addEventListener("click", e => {
+        if (e.target === glossaryModal) {
+          glossaryModal.classList.add("hidden");
+          glossaryModal.classList.remove("flex");
+        }
+      });
+
+      // Exit Ambient Overlay
+      document.getElementById("exitAmbientOverlayBtn").addEventListener("click", () => {
+        const overlay = document.getElementById("ambientOverlay");
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
+        cleanupActiveLab();
+      });
+    });
+  </script>
+</body>
+</html>
